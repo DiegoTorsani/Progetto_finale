@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('site_name') }} — Home{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container position-relative">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 class="mb-3">{{ t('index.hero_title') | safe }}</h1>
+        <p class="lead mb-4">{{ t('index.hero_sub') }}</p>
+        <a href="{{ url_for('catalog.index') }}" class="btn btn-primary btn-lg me-2">
+          <i class="bi bi-grid me-2"></i>{{ t('index.browse_btn') }}
+        </a>
+        {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">
+            {{ t('index.register_btn') }}
+          </a>
+        {% endif %}
+      </div>
+      <div class="col-lg-5 d-none d-lg-block text-center" style="font-size:9rem; opacity:0.15;">
+        🥩
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIE -->
+{% if categorie %}
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title centered text-center">{{ t('index.categories_title') }}</h2>
+    <div class="row g-3 justify-content-center">
+      {% for cat in categorie %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="{{ url_for('catalog.index') }}?categoria={{ cat.id }}" class="category-card">
+          <span class="cat-icon">{{ cat.icona }}</span>
+          <h5>{{ cat.nome }}</h5>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- PRODOTTI IN EVIDENZA -->
+{% if prodotti_evidenza %}
+<section class="py-5" style="background: white;">
+  <div class="container">
+    <h2 class="section-title">{{ t('index.featured_title') }}</h2>
+    <div class="row g-4">
+      {% for prodotto in prodotti_evidenza %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="product-card card">
+          <a href="{{ url_for('catalog.prodotto', prodotto_id=prodotto.id) }}">
+            <div class="card-img-wrapper">
+              {% if prodotto.immagine_url %}
+                <img src="{{ prodotto.immagine_url }}" alt="{{ prodotto.nome }}" loading="lazy">
+              {% else %}
+                <div class="card-img-placeholder">🥩</div>
+              {% endif %}
+              <span class="badge-evidenza">{{ t('catalog.featured') }}</span>
+              {% if not prodotto.disponibile %}
+                <span class="badge-esaurito">{{ t('catalog.unavailable') }}</span>
+              {% endif %}
+            </div>
+          </a>
+          <div class="card-body d-flex flex-column">
+            <span class="card-category">{{ prodotto.categoria.nome }}</span>
+            <h6 class="card-title mt-1">{{ prodotto.nome }}</h6>
+            <div class="mt-auto d-flex align-items-center justify-content-between pt-2">
+              <span class="card-price">{{ prodotto.prezzo_str }}</span>
+              {% if prodotto.disponibile %}
+                <form action="{{ url_for('cart.aggiungi', prodotto_id=prodotto.id) }}" method="POST">
+                  <button type="submit" class="btn btn-primary btn-sm"
+                          title="{{ t('catalog.add_to_cart') }}">
+                    <i class="bi bi-cart-plus"></i>
+                  </button>
+                </form>
+              {% else %}
+                <span class="text-muted small">{{ t('catalog.unavailable') }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('catalog.index') }}" class="btn btn-outline-primary btn-lg">
+        {{ t('index.see_all') }} <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- PUNTI DI FORZA -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="p-3">
+          <div style="font-size:2.5rem; margin-bottom:1rem;">🌿</div>
+          <h5>{{ t('index.feat1_title') }}</h5>
+          <p class="text-muted small">{{ t('index.feat1_sub') }}</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3">
+          <div style="font-size:2.5rem; margin-bottom:1rem;">🚚</div>
+          <h5>{{ t('index.feat2_title') }}</h5>
+          <p class="text-muted small">{{ t('index.feat2_sub') }}</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3">
+          <div style="font-size:2.5rem; margin-bottom:1rem;">🔒</div>
+          <h5>{{ t('index.feat3_title') }}</h5>
+          <p class="text-muted small">{{ t('index.feat3_sub') }}</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3">
+          <div style="font-size:2.5rem; margin-bottom:1rem;">👨‍🍳</div>
+          <h5>{{ t('index.feat4_title') }}</h5>
+          <p class="text-muted small">{{ t('index.feat4_sub') }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

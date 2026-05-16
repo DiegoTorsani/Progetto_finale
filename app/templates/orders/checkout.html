@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('checkout.title') }} — {{ t('site_name') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:700px;">
+  <h1 class="section-title mb-4"><i class="bi bi-lock me-2"></i>{{ t('checkout.title') }}</h1>
+
+  <!-- Riepilogo ordine -->
+  <div class="order-summary mb-4">
+    <h5 class="mb-3">{{ t('checkout.summary') }}</h5>
+    {% for item in items %}
+    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+      <div>
+        <span class="fw-semibold">{{ item.prodotto.nome }}</span>
+        <span class="text-muted small"> × {{ item.quantita }}</span>
+      </div>
+      <span class="fw-bold">{{ "%.2f"|format(item.subtotale) }} €</span>
+    </div>
+    {% endfor %}
+    <div class="total-row d-flex justify-content-between mt-2">
+      <span>{{ t('cart.total') }}</span>
+      <span>{{ "%.2f"|format(totale) }} €</span>
+    </div>
+  </div>
+
+  <!-- Indirizzo + Pagamento in un'unica form -->
+  <form action="{{ url_for('orders.crea_sessione') }}" method="POST" id="checkoutForm">
+
+    <!-- Indirizzo di consegna -->
+    <div class="order-summary mb-4">
+      <h5 class="mb-3"><i class="bi bi-geo-alt me-2"></i>{{ t('checkout.delivery') }}</h5>
+
+      {% if recent_addresses %}
+      <p class="text-muted small mb-2">{{ t('checkout.recent') }}</p>
+      <div class="mb-3" id="recentList">
+        {% for addr in recent_addresses %}
+        <div class="form-check mb-2">
+          <input class="form-check-input addr-radio" type="radio"
+                 name="indirizzo_sel" id="addr{{ loop.index }}"
+                 value="{{ addr }}"
+                 {% if loop.first %}checked{% endif %}>
+          <label class="form-check-label" for="addr{{ loop.index }}">
+            <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ addr }}
+          </label>
+        </div>
+        {% endfor %}
+        <div class="form-check mb-2">
+          <input class="form-check-input addr-radio" type="radio"
+                 name="indirizzo_sel" id="addrNew" value="__new__">
+          <label class="form-check-label" for="addrNew">
+            <i class="bi bi-plus-circle me-1"></i>{{ t('checkout.new_address') }}
+          </label>
+        </div>
+      </div>
+      {% endif %}
+
+      <div id="newAddrBlock" {% if recent_addresses %}style="display:none;"{% endif %}>
+        <input type="text" class="form-control" id="indirizzoInput" name="indirizzo"
+               placeholder="{{ t('checkout.addr_placeholder') }}"
+               value="{{ current_user.indirizzo or '' }}">
+      </div>
+
+      <div class="form-check mt-3">
+        <input type="checkbox" class="form-check-input" id="salva_indirizzo" name="salva_indirizzo">
+        <label class="form-check-label small" for="salva_indirizzo">{{ t('checkout.save_addr') }}</label>
+      </div>
+    </div>
+
+    <!-- Pagamento Stripe -->
+    <div class="order-summary">
+      <h5 class="mb-3"><i class="bi bi-credit-card me-2"></i>{{ t('checkout.payment') }}</h5>
+      <p class="text-muted small mb-3">{{ t('checkout.stripe_info') }}</p>
+      <button type="submit" class="btn-stripe">
+        <i class="bi bi-lock me-2"></i>
+        {{ t('checkout.pay_btn').replace('{amount}', "%.2f"|format(totale) + ' €') }}
+      </button>
+      <div class="text-center mt-3">
+        <small class="text-muted stripe-logo">
+          Powered by <strong>Stripe</strong> — {{ t('checkout.stripe_note') }}
+        </small>
+      </div>
+    </div>
+  </form>
+
+  <div class="text-center mt-3">
+    <a href="{{ url_for('cart.index') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>{{ t('checkout.back') }}
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Gestione selezione indirizzo recente vs nuovo
+  const radios = document.querySelectorAll('.addr-radio');
+  const newBlock = document.getElementById('newAddrBlock');
+  const hiddenInput = document.getElementById('indirizzoInput');
+
+  function updateAddrVisibility() {
+    const sel = document.querySelector('.addr-radio:checked');
+    if (!sel) return;
+    if (sel.value === '__new__') {
+      newBlock.style.display = 'block';
+      hiddenInput.required = true;
+    } else {
+      newBlock.style.display = 'none';
+      hiddenInput.required = false;
+      hiddenInput.value = sel.value;
+    }
+  }
+
+  radios.forEach(r => r.addEventListener('change', updateAddrVisibility));
+
+  // Sync selected address into the hidden input before submit
+  document.getElementById('checkoutForm').addEventListener('submit', function () {
+    const sel = document.querySelector('.addr-radio:checked');
+    if (sel && sel.value !== '__new__') {
+      hiddenInput.value = sel.value;
+    }
+  });
+
+  // Init
+  if (radios.length > 0) updateAddrVisibility();
+</script>
+{% endblock %}

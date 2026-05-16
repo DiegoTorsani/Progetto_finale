@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Modifica' if prodotto else 'Nuovo' }} prodotto — Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:650px;">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Admin</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('admin.prodotti') }}">Prodotti</a></li>
+      <li class="breadcrumb-item active">
+        {{ 'Modifica: ' + prodotto.nome if prodotto else 'Nuovo prodotto' }}
+      </li>
+    </ol>
+  </nav>
+
+  <div class="form-card" style="max-width:100%;">
+    <h2 class="mb-4">{{ 'Modifica prodotto' if prodotto else 'Nuovo prodotto' }}</h2>
+    <form method="POST" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="nome">Nome prodotto *</label>
+        <input type="text" class="form-control" id="nome" name="nome" required
+               value="{{ prodotto.nome if prodotto else '' }}"
+               placeholder="Es. Bistecca di manzo">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="descrizione">Descrizione</label>
+        <textarea class="form-control" id="descrizione" name="descrizione" rows="3"
+                  placeholder="Descrizione del prodotto...">{{ prodotto.descrizione if prodotto else '' }}</textarea>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label" for="prezzo">Prezzo (€) *</label>
+          <input type="number" class="form-control" id="prezzo" name="prezzo"
+                 step="0.01" min="0" required
+                 value="{{ prodotto.prezzo if prodotto else '' }}"
+                 placeholder="Es. 12.50">
+        </div>
+        <div class="col-6">
+          <label class="form-label" for="quantita">Quantità disponibile *</label>
+          <input type="number" class="form-control" id="quantita" name="quantita"
+                 min="0" required
+                 value="{{ prodotto.quantita_disponibile if prodotto else '' }}"
+                 placeholder="Es. 50">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="categoria_id">Categoria *</label>
+        <select class="form-select" id="categoria_id" name="categoria_id" required>
+          {% for cat in categorie %}
+          <option value="{{ cat.id }}"
+            {% if prodotto and prodotto.categoria_id == cat.id %}selected{% endif %}>
+            {{ cat.icona }} {{ cat.nome }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="immagine_url">URL immagine</label>
+        <input type="text" class="form-control" id="immagine_url" name="immagine_url"
+               value="{{ prodotto.immagine_url if prodotto else '' }}"
+               placeholder="https://esempio.com/immagine.jpg">
+        <div class="form-text">Lascia vuoto per usare l'icona predefinita.</div>
+      </div>
+      <div class="mb-4 form-check">
+        <input type="checkbox" class="form-check-input" id="in_evidenza" name="in_evidenza"
+               {% if prodotto and prodotto.in_evidenza %}checked{% endif %}>
+        <label class="form-check-label" for="in_evidenza">
+          Mostra in evidenza nella home
+        </label>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save me-2"></i>{{ 'Salva modifiche' if prodotto else 'Crea prodotto' }}
+        </button>
+        <a href="{{ url_for('admin.prodotti') }}" class="btn btn-outline-secondary">Annulla</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

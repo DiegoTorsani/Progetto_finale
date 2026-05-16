@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('auth.login_title') }} — {{ t('site_name') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="form-card">
+    <div class="text-center mb-4">
+      <div style="font-size:2.5rem;">🥩</div>
+      <h2 class="mt-2">{{ t('auth.login_title') }}</h2>
+      <p class="text-muted">{{ t('auth.login_sub') }}</p>
+    </div>
+    <form method="POST" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="email">{{ t('auth.email') }}</label>
+        <input type="email" class="form-control" id="email" name="email"
+               placeholder="la-tua@email.it" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="password">{{ t('auth.password') }}</label>
+        <input type="password" class="form-control" id="password" name="password"
+               placeholder="••••••••" required>
+      </div>
+      <div class="mb-4 form-check">
+        <input type="checkbox" class="form-check-input" id="remember" name="remember">
+        <label class="form-check-label" for="remember">{{ t('auth.remember') }}</label>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2">
+        <i class="bi bi-box-arrow-in-right me-2"></i>{{ t('auth.login_btn') }}
+      </button>
+    </form>
+    <hr>
+    <p class="text-center text-muted small mb-0">
+      {{ t('auth.no_account') }}
+      <a href="{{ url_for('auth.register') }}" class="fw-bold">{{ t('auth.register_free') }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

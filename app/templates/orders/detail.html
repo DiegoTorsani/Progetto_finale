@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Ordine #{{ ordine.id }} — {{ t('site_name') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:700px;">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('orders.storico') }}">I miei ordini</a></li>
+      <li class="breadcrumb-item active">Ordine #{{ ordine.id }}</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h1 class="section-title mb-0">Ordine #{{ ordine.id }}</h1>
+    <span class="stato-badge stato-{{ ordine.stato.replace(' ', '.') }}">
+      {{ ordine.stato }}
+    </span>
+  </div>
+
+  <div class="order-summary mb-4">
+    <h5 class="mb-3">Prodotti ordinati</h5>
+    {% for item in ordine.items %}
+    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+      <div>
+        <a href="{{ url_for('catalog.prodotto', prodotto_id=item.prodotto_id) }}"
+           class="fw-semibold text-dark text-decoration-none">{{ item.prodotto.nome }}</a>
+        <div class="text-muted small">{{ "%.2f"|format(item.prezzo_unitario) }} € × {{ item.quantita }}</div>
+      </div>
+      <span class="fw-bold">{{ "%.2f"|format(item.subtotale) }} €</span>
+    </div>
+    {% endfor %}
+    <div class="total-row d-flex justify-content-between">
+      <span>Totale pagato</span>
+      <span>{{ ordine.totale_str }}</span>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="p-3 rounded" style="background:white; box-shadow:var(--ombra);">
+        <h6 class="mb-2"><i class="bi bi-calendar me-2"></i>Data ordine</h6>
+        <p class="mb-0 text-muted">{{ ordine.data_ordine.strftime('%d/%m/%Y alle %H:%M') }}</p>
+      </div>
+    </div>
+    {% if ordine.indirizzo_consegna %}
+    <div class="col-md-6">
+      <div class="p-3 rounded" style="background:white; box-shadow:var(--ombra);">
+        <h6 class="mb-2"><i class="bi bi-geo-alt me-2"></i>Indirizzo consegna</h6>
+        <p class="mb-0 text-muted">{{ ordine.indirizzo_consegna }}</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="mt-4">
+    <a href="{{ url_for('orders.storico') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Torna ai miei ordini
+    </a>
+  </div>
+</div>
+{% endblock %}

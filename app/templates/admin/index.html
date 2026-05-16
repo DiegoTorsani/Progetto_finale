@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — {{ t('site_name') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="section-title mb-4"><i class="bi bi-shield-lock me-2"></i>Pannello Admin</h1>
+
+  <!-- STATISTICHE -->
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+      <div class="admin-stat-card">
+        <div class="stat-number">{{ ordini|length }}</div>
+        <div class="text-muted small">Ordini totali</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="admin-stat-card">
+        <div class="stat-number">{{ prodotti|length }}</div>
+        <div class="text-muted small">Prodotti</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="admin-stat-card">
+        <div class="stat-number">{{ utenti|length }}</div>
+        <div class="text-muted small">Utenti registrati</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="admin-stat-card">
+        <div class="stat-number">
+          {{ "%.0f"|format(ordini | selectattr('stato', 'ne', 'annullato') | map(attribute='totale') | sum) }} €
+        </div>
+        <div class="text-muted small">Fatturato totale</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINK VELOCI -->
+  <div class="row g-3">
+    <div class="col-md-4">
+      <a href="{{ url_for('admin.ordini') }}"
+         class="d-block p-4 bg-white rounded shadow-sm text-decoration-none text-dark text-center">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">📦</div>
+        <h5 class="mb-0">Gestisci ordini</h5>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{{ url_for('admin.prodotti') }}"
+         class="d-block p-4 bg-white rounded shadow-sm text-decoration-none text-dark text-center">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">🥩</div>
+        <h5 class="mb-0">Gestisci prodotti</h5>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{{ url_for('admin.nuovo_prodotto') }}"
+         class="d-block p-4 bg-white rounded shadow-sm text-decoration-none text-dark text-center">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">➕</div>
+        <h5 class="mb-0">Nuovo prodotto</h5>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

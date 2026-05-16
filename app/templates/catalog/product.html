@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}{{ prodotto.nome }} — {{ t('site_name') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">{{ t('common.home') }}</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('catalog.index') }}">{{ t('catalog.title') }}</a></li>
+      <li class="breadcrumb-item">
+        <a href="{{ url_for('catalog.index') }}?categoria={{ prodotto.categoria_id }}">
+          {{ prodotto.categoria.nome }}
+        </a>
+      </li>
+      <li class="breadcrumb-item active">{{ prodotto.nome }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+    <div class="col-md-5">
+      {% if prodotto.immagine_url %}
+        <img src="{{ prodotto.immagine_url }}" alt="{{ prodotto.nome }}"
+             class="product-detail-img w-100" style="max-height:420px; object-fit:cover;">
+      {% else %}
+        <div class="product-detail-placeholder">🥩</div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-7">
+      <span class="badge text-bg-secondary mb-2">{{ prodotto.categoria.icona }} {{ prodotto.categoria.nome }}</span>
+      <h1 class="mb-2">{{ prodotto.nome }}</h1>
+
+      <div class="mb-3">
+        <span style="font-size:2rem; font-weight:800; color:var(--rosso);">{{ prodotto.prezzo_str }}</span>
+        <span class="text-muted small ms-2">{{ t('common.per_unit') }}</span>
+      </div>
+
+      {% if prodotto.descrizione %}
+        <p class="text-muted mb-4">{{ prodotto.descrizione }}</p>
+      {% endif %}
+
+      <div class="mb-4">
+        {% if prodotto.disponibile %}
+          <span class="badge text-bg-success">
+            <i class="bi bi-check-circle me-1"></i>{{ t('catalog.available') }}
+            ({{ prodotto.quantita_disponibile }} {{ t('common.pieces') }})
+          </span>
+        {% else %}
+          <span class="badge text-bg-secondary">
+            <i class="bi bi-x-circle me-1"></i>{{ t('catalog.unavailable') }}
+          </span>
+        {% endif %}
+      </div>
+
+      {% if prodotto.disponibile %}
+        {% if current_user.is_authenticated %}
+          <form action="{{ url_for('cart.aggiungi', prodotto_id=prodotto.id) }}" method="POST"
+                class="d-flex gap-3 align-items-center flex-wrap">
+            <div class="qty-input-group">
+              <button type="button" class="btn btn-outline-secondary qty-btn"
+                      data-action="dec" data-target="#qty">−</button>
+              <input type="number" class="form-control" id="qty" name="quantita"
+                     value="1" min="1" max="{{ prodotto.quantita_disponibile }}">
+              <button type="button" class="btn btn-outline-secondary qty-btn"
+                      data-action="inc" data-target="#qty">+</button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+              <i class="bi bi-cart-plus me-2"></i>{{ t('catalog.add_to_cart') }}
+            </button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-box-arrow-in-right me-2"></i>{{ t('catalog.login_to_buy') }}
+          </a>
+        {% endif %}
+      {% endif %}
+
+      <div class="mt-4 p-3 rounded" style="background:var(--crema-scuro);">
+        <small class="text-muted">
+          <i class="bi bi-truck me-2"></i>{{ t('common.delivery') }} &nbsp;|&nbsp;
+          <i class="bi bi-shield-check me-2"></i>{{ t('common.secure') }}
+        </small>
+      </div>
+    </div>
+  </div>
+
+  {% if correlati %}
+  <section class="mt-5 pt-4 border-top">
+    <h3 class="section-title mb-4">{{ t('common.related') }}</h3>
+    <div class="row g-4">
+      {% for c in correlati %}
+      <div class="col-6 col-md-3">
+        <div class="product-card card">
+          <a href="{{ url_for('catalog.prodotto', prodotto_id=c.id) }}">
+            <div class="card-img-wrapper">
+              {% if c.immagine_url %}
+                <img src="{{ c.immagine_url }}" alt="{{ c.nome }}" loading="lazy">
+              {% else %}
+                <div class="card-img-placeholder">🥩</div>
+              {% endif %}
+            </div>
+          </a>
+          <div class="card-body">
+            <h6 class="card-title">{{ c.nome }}</h6>
+            <span class="card-price">{{ c.prezzo_str }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
